@@ -10,6 +10,7 @@ using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework;
 using AdvCore.UI.Components;
 using AdvCore.Effects;
+using System;
 
 namespace AdvCore;
 
@@ -30,6 +31,9 @@ public class Character : GameObject
     public string desc {get; init; }
     public Team team {get; init; }
 
+
+    public static Character NullCharacter;
+
     public static Character FromSaveFile(int id) {
         // generate a new Character loaded with its save state.
         //TODO CharacterBuilder.cs
@@ -41,6 +45,8 @@ public class Character : GameObject
 
     public Character(int id)
     {
+        // This ID probably wont actually be used. since its loaded from the CharacterSave
+        // TODO REMOVE id
         model = new CharacterModel();
         inventory = Inventory.FromSaveFile(id);
         inventory.SetupUser(this);
@@ -86,4 +92,13 @@ public class Character : GameObject
         statSheet.TakeDamage(caster, damage, type);
     }
     // END DAMAGE
+}
+
+public class NullCharacter : Character {
+    public NullCharacter(int id):base(id) {
+        if (NullCharacter != null)
+        {
+            throw new InvalidOperationException($"Only a single Null Character instance can be created");
+        }
+    }
 }

@@ -2,7 +2,9 @@
 //                             Perhaps for networking, a NetworkGameManager can be made as child?
 
 
+using System.Collections.Generic;
 using AdvCore;
+using AdvCore.Builders;
 using AdvCore.Chat;
 using AdvCore.UI.Screens;
 using Microsoft.Xna.Framework;
@@ -17,7 +19,7 @@ public class GameManager {
 
     // game object array for all entities.
 
-    private Character[] savedCharcters;
+    private List<Character> savedCharcters;
 
     public GameManager() {
         
@@ -40,9 +42,28 @@ public class GameManager {
 
     public void Update(GameTime gameTime) {
         player.Update(gameTime);
+        UpdateCharacters(gameTime);
     }
 
     public void Draw(GameTime gameTime) {
         player.Draw();
+    }
+
+    public void UpdateCharacters(GameTime gameTime) {
+        foreach (Character c in savedCharcters) {
+            c.Update(gameTime);
+        }
+    }
+
+    public void LoadCharacters() {
+        // for now I'll manually load some. Instead, later these characters will be determined
+        // from within a gamestate file or something.
+        savedCharcters = new List<Character>();
+
+        CharacterBuilder cb = new CharacterBuilder();
+
+        savedCharcters.Add(cb.FromID(5));
+        //savedCharcters.Add(cb.FromID(6));
+
     }
 }

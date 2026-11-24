@@ -1,4 +1,6 @@
 // Holden Ernest - 8/17/2026 -- Builder for any Character object
+//                          -> File of ALL characters -> Character Save[] -> Character.
+//                          -> Characters get saved to a gamestate save file.
 
 using System;
 using System.Collections.Generic;
@@ -7,14 +9,16 @@ using System.Linq;
 using System.Runtime.InteropServices;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using AdvCore.Effects;
+using CsvHelper.Configuration.Attributes;
 
 namespace AdvCore.Builders;
 
 public class CharacterBuilder {
     
     private static readonly string listFile = "Data/effects.json";
-    private static Dictionary<int,Effect> dict = [];
+    // TODO: gamestate file needs to load/update these before default values (listFile) is used
+
+    private static Dictionary<int,CharacterSave> dict = [];
 
     public CharacterBuilder() {
         if (dict.Count < 1) {
@@ -22,16 +26,17 @@ public class CharacterBuilder {
         }
     }
 
-    public Effect FromID(int id) {
-        if (id == 0 || !dict.ContainsKey(id)) return Effect.NullEffect;
+    public Character FromID(int id) {
+        if (id == 0 || !dict.ContainsKey(id)) return Character.NullCharacter;
 
         if (dict.Count < 1) {
             throw new Exception("Effect list has not been loaded before attempting to build");
         }
-
-        return dict[id].Clone();
+        CharacterSave cloned = dict[id].Clone();
+        return cloned.character;
     }
     public static void LoadList() {
+        Character.NullCharacter = new NullCharacter(-1);
         // Loaded from Database.cs
         string filePath = Path.Combine(Core.Content.RootDirectory, listFile);
         string jsonString = File.ReadAllText(filePath);
@@ -40,7 +45,7 @@ public class CharacterBuilder {
         options.Converters.Add(new JsonStringEnumConverter());
         CharacterList data = JsonSerializer.Deserialize<CharacterList>(jsonString, options);
 
-        if (data.damage is null) {
+        if (data is null) {
             throw new FileLoadException();
         }
 
@@ -49,26 +54,19 @@ public class CharacterBuilder {
 }
 
 public class CharacterList {
-    public Character[] main;
-    public MultiEffect[] multi;
-    public StatEffect[] stat;
-
-    public void AddAllToDict(Dictionary<int, Effect> dict) {
-        foreach (DamageEffect e in damage) {
-            AddToDict(dict, e.ID, e);
-        }
-        foreach (MultiEffect e in multi) {
-            AddToDict(dict, e.ID, e);
-        }
-        foreach (StatEffect e in stat) {
-            AddToDict(dict, e.ID, e);
+    public CharacterSave[] main;
+    // important distinction: These are the character IDS. Not actual individual character saves.
+    // (not to be confused with gamestate saves)
+    public void AddAllToDict(Dictionary<int, CharacterSave> dict) {
+        foreach (CharacterSave c in main) {
+            AddToDict(dict, c.character.ID, c);
         }
     }
-    private void AddToDict(Dictionary<int, Effect> dict, int id, Effect e) {
-        if (dict.ContainsKey(e.ID)) {
-            Console.WriteLine("ERROR: duplicate effect ID");
+    private void AddToDict(Dictionary<int, CharacterSave> dict, int id, CharacterSave e) {
+        if (dict.ContainsKey(e.character.ID)) {
+            Console.WriteLine("ERROR: duplicate character ID");
             return;
         }
-        dict.Add(e.ID, e);
+        dict.Add(e.character.ID, e);
     }
 }
