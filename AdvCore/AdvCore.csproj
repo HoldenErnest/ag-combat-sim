@@ -11,4 +11,7 @@
       <PrivateAssets>All</PrivateAssets>
     </PackageReference>
   </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\AdvNetwork\AdvNetwork.csproj" />
+  </ItemGroup>
 </Project>

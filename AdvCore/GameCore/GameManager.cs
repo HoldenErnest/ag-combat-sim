@@ -8,6 +8,7 @@ using AdvCore.Builders;
 using AdvCore.Chat;
 using AdvCore.UI.Screens;
 using Microsoft.Xna.Framework;
+using AdvNetwork;
 
 namespace AdvCore.GameCore;
 
@@ -16,6 +17,8 @@ public class GameManager {
     private Player player;
     public static ChatManager chat;
     private MainScreen mainScreen;
+    private AdvNetwork.Client networkClient;
+
 
     // game object array for all entities.
 
@@ -38,6 +41,9 @@ public class GameManager {
         player.LoadContent();
 
         chat = new ChatManager(mainScreen.ChatInterfaceInstance);
+
+        // TODO: IF this is a network game.
+        startNetwork();
     }
 
     public void Update(GameTime gameTime) {
@@ -49,7 +55,14 @@ public class GameManager {
         player.Draw();
     }
 
+    private void startNetwork() {
+        networkClient = new Client();
+
+        networkClient.Connect();
+    }
+
     public void UpdateCharacters(GameTime gameTime) {
+        if (savedCharcters is null) return;
         foreach (Character c in savedCharcters) {
             c.Update(gameTime);
         }

@@ -103,6 +103,7 @@ public class StatSheet {
 
     private void CalcDamageCast(ref int damage, DamageType damageType) {
         // update damage based on caster damage modifiers
+        float statVal = 0;
         switch (damageType) {
             case DamageType.NONE:
                 damage = 0;
@@ -110,16 +111,21 @@ public class StatSheet {
             case DamageType.TRUE:
                 break;
             case DamageType.PHYSICAL:
-                damage += (int)MathF.Round(damage * strMult * currentStats.stats["str"]);
+                
+                currentStats.stats.TryGetValue("str", out statVal);
+                damage += (int)MathF.Round(damage * strMult * statVal);
                 break;
             case DamageType.GAS:
-                damage += (int)MathF.Round(damage * intMult * currentStats.stats["int"]);
+                currentStats.stats.TryGetValue("int", out statVal);
+                damage += (int)MathF.Round(damage * intMult * statVal);
                 break;
             case DamageType.LIQUID:
-                damage += (int)MathF.Round(damage * intMult * currentStats.stats["int"]);
+                currentStats.stats.TryGetValue("int", out statVal);
+                damage += (int)MathF.Round(damage * intMult * statVal);
                 break;
             case DamageType.SOLID:
-                damage += (int)MathF.Round(damage * intMult * currentStats.stats["int"]);
+                currentStats.stats.TryGetValue("int", out statVal);
+                damage += (int)MathF.Round(damage * intMult * statVal);
                 break;
             default:
                 Console.WriteLine("Damage type not found.. " + damageType);
@@ -129,6 +135,7 @@ public class StatSheet {
 
     private void CalcDamageResist(ref int damage, DamageType damageType) {
         // update damage based on resists
+        float statVal = 0;
         switch (damageType) {
             case DamageType.NONE:
                 damage = 0;
@@ -140,13 +147,16 @@ public class StatSheet {
                 damage -= (int)(damage * resist); // 100(d) -= 100(d) * (0.5|0.01)
                 break;
             case DamageType.GAS:
-                damage -= (int)(damage * currentStats.stats["r_gas"]);
+                currentStats.stats.TryGetValue("r_gas", out statVal);
+                damage -= (int)(damage * statVal);
                 break;
             case DamageType.LIQUID:
-                damage -= (int)(damage * currentStats.stats["r_lqd"]);
+                currentStats.stats.TryGetValue("r_lqd", out statVal);
+                damage -= (int)(damage * statVal);
                 break;
             case DamageType.SOLID:
-                damage -= (int)(damage * currentStats.stats["r_sld"]);
+                currentStats.stats.TryGetValue("r_sld", out statVal);
+                damage -= (int)(damage * statVal);
                 break;
             case DamageType.HEALING:
                 // 0 morality = -50% healing ; 100 morality = +50% healing

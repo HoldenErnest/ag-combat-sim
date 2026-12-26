@@ -2,10 +2,12 @@
 //                             Typically these effects are procced at an interval for a certain duration.
 
 using System;
+using System.Diagnostics;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
 using AdvCore.Builders;
+using AdvCore.Chat;
 using AdvCore.Data;
 using AdvCore.GameCore;
 using AdvCore.StatCore;
@@ -110,9 +112,8 @@ public class Effect : Object {
         if (!isActive) return;
         
         TimeSpan currentTime = gameTime.TotalGameTime;
-
         if (nextProcTime < currentTime) {
-            if (procCount == 0 || procCount < maxProcs)
+            if (maxProcs == 0 || procCount < maxProcs)
                 Proc();
         }
 

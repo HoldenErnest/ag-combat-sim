@@ -3,6 +3,8 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
+using System.Runtime.InteropServices.Swift;
 using AdvCore;
 using AdvCore.Chat;
 using AdvCore.Effects;
@@ -99,6 +101,7 @@ public class ChatCommands {
     }
 
     private void StatsCommand(Character c, string[] args) {
+        if (args.Count() == 0) args[1] = "self";
         Character target;
         if (args[1] == "self") {
             target = c;

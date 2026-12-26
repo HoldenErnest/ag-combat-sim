@@ -9,7 +9,6 @@ public class HealthManager {
 
     private UICharacterManager ui;
     private Character character;
-    private StatsManager stats;
 
     private int hp = 100;
     private int maxhp = 100;
@@ -17,7 +16,6 @@ public class HealthManager {
 
     public HealthManager(Character c) {
         character = c;
-        stats = c.statsManager;
         ui = c.uiManager;
     }
 
